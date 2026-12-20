@@ -77,6 +77,33 @@ class CourseComment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
 
+    """
+    Fields for moderation only:
+    - moderation_scores: output probabilities from the model. Exp {"remove" : 0.93}
+    - moderation_source: Which model make the decision/ output score (can be none, rule-based or a specific model)
+    - model_version: which model file gave the score (the actual model name if the above is model)
+    - reviewed_by and reviewed_at : The last moderator decision by who and when
+    """
+
+    moderation_scores = models.JSONField(blank = True)
+    moderation_source = models.CharField(max_length = 30, default = "none")
+    model_version = models.CharField(max_length= 80, blank= True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete = models.SET_NULL, related_name= "reviewed_comments", null = True, blank= True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
+    objects = CourseCommentQuerySet.as_manager()
+
+    class Meta:
+        """
+        Metadata 
+        """
+        verbose_name_plural = 'Course Comments'
+        ordering = ['-created_at', '-id']
+        indexes = [
+            models.Index(fields=['course', 'status', '-created_at'], name='comment_course_status_idx'),
+        ]
+
+    
 
     def __str__(self):
         return f'<Comment #{self.id} on {self.course_id}: {self.status}>'
