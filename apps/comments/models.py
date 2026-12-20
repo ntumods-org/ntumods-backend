@@ -7,6 +7,7 @@ from apps.courses.models import Course
 
 
 class CourseCommentQuerySet(models.QuerySet):
+    
     """
     These are the list of query can use in backend comment section
     """
@@ -53,7 +54,11 @@ class CourseCommentQuerySet(models.QuerySet):
 
 class CourseComment(models.Model):
     """
-    CourseComment model to store the comment from users
+    CourseComment model to store the comment from users on a course.
+
+    `is_anonymous` hides the author from the public. Moderators still see the author in admin.
+    `is_edited` is True once the text has been changed.
+    `status` decides who can see the comment. Deleting only changes the status, the row stays in db for future reference.
     
     """
     class Status(models.TextChoices):
@@ -68,6 +73,9 @@ class CourseComment(models.Model):
     is_anonymous = models.BooleanField(default=False)
     is_edited = models.BooleanField(default=False)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
 
 
     def __str__(self):
