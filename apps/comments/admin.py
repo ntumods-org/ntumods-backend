@@ -21,7 +21,7 @@ class CourseCommentAdmin(admin.ModelAdmin):
     list_display = ['id', 'course', 'author', 'preview', 'status', 'report_count', 'is_anonymous', 'created_at']
     list_filter = ['status', 'is_anonymous', 'created_at']
     list_select_related = ['course', 'author']
-    search_fields = ['content', 'course_code', 'author__username']
+    search_fields = ['content', 'course__code', 'author__username']
     readonly_fields = [field.name for field in CourseComment._meta.fields]
     inlines = [CommentReportInline]
     actions = ['approve', 'hide']
