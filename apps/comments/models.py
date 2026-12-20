@@ -85,7 +85,7 @@ class CourseComment(models.Model):
     - reviewed_by and reviewed_at : The last moderator decision by who and when
     """
 
-    moderation_scores = models.JSONField(blank = True)
+    moderation_scores = models.JSONField(null = True, blank = True)
     moderation_source = models.CharField(max_length = 30, default = "none")
     model_version = models.CharField(max_length= 80, blank= True)
     reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete = models.SET_NULL, related_name= "reviewed_comments", null = True, blank= True)
@@ -103,9 +103,35 @@ class CourseComment(models.Model):
             models.Index(fields=['course', 'status', '-created_at'], name='comment_course_status_idx'),
         ]
 
-    
-
     def __str__(self):
         return f'<Comment #{self.id} on {self.course_id}: {self.status}>'
 
 
+class CommentReport(models.Model):
+    """
+    Model for user reports on a comment. Only one per user per comment
+    """
+
+    class Reason(models.TextChoices):
+        ABUSE = "abuse", "Insults or threatens someone"
+        HATE = "hate", "Attacks a group of people"
+        SEXUAL = "sexual", "Sexual content"
+        PERSONAL_INFO = "personal_info" , "Share personal information"
+        SPAM = "spam", "Spam or advertising"
+        OTHER = "other", "Something else"
+
+    comment = models.ForeignKey(CourseComment, on_delete=models.CASCADE, related_name='reports')
+    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='comment_reports')
+    reason = models.CharField(max_length= 30, choices= Reason.choices)
+    details = models.TextField(max_length= 1000, blank = True)
+    created_at = models.DateTimeField(auto_now_add= True)
+
+    class Meta:
+        verbose_name_plural = 'Comment Reports'
+        ordering = ['-created_at', '-id']
+        constraints = [
+            models.UniqueConstraint(fields=['comment', 'reporter'], name='one_report_per_user_per_comment'),
+        ] # Only one per user per comment
+
+    def __str__(self) -> str:
+        return f'<Report #{self.id} on comment {self.comment_id}: {self.reason}>'
