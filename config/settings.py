@@ -47,7 +47,7 @@ INSTALLED_APPS = [
     'drf_yasg',
     'rest_framework',
 
-    'apps.comments'
+    'apps.comments',
     'apps.common',
     'apps.courses',
     'apps.feedback',
