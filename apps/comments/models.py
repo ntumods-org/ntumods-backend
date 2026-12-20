@@ -9,10 +9,10 @@ class CourseComment(models.Model):
     
     """
     class Status(models.TextChoices):
-        PENDING = "Pending", "Pending for review"
-        PUBLISHED = "Published", "published"
-        HIDDEN = "Hidden", "Hidden by Author"
-        DELETE = "Delete", "Delete by Author"
+        PENDING = "pending", "Pending for review"
+        PUBLISHED = "published", "Published"
+        HIDDEN = "hidden", "Hidden by Mod"
+        DELETED = "delete", "Delete by Author"
     
     course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name='comments')
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='course_comments')
