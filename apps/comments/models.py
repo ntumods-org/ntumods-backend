@@ -1,8 +1,56 @@
 from django.db import models
 from django.utils import timezone as tz
 from django.conf import settings
+from django.db.models import Q
 
 from apps.courses.models import Course
+
+
+class CourseCommentQuerySet(models.QuerySet):
+    """
+    These are the list of query can use in backend comment section
+    """
+
+    def published(self):
+        """
+        Keep only the comments that everyone may read
+
+        Args:
+            None
+
+        Returns:
+            QuerySet of published comments
+        """
+        return self.filter(status = CourseComment.Status.PUBLISHED)
+
+    def written_by(self, user):
+        """
+        Keep only one user's own comments, whatever their status, but excepted the deleted ones
+
+        Args:
+            user: the logged-in user/author
+
+        Returns:
+            QuerySet of comment written by that user/author
+        """
+        return self.filter(author = user).exclude(status = CourseComment.Status.DELETED)
+
+    def visible_to(self, user):
+        """
+        Keep the comments one visitors may open
+
+        Args:
+            user: request.user, which can be anonymous too
+        
+        Returns:
+            QuerySet of visible comments
+        """
+        if not user.is_authenticated:
+            return self.published()
+        else:
+            return self.filter(Q(status = CourseComment.Status.PUBLISHED) | Q(author = user)).exclude(status = CourseComment.Status.DELETED)
+
+
 class CourseComment(models.Model):
     """
     CourseComment model to store the comment from users
