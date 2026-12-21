@@ -2,6 +2,8 @@ from django.shortcuts import render, get_object_or_404
 from drf_yasg.utils import swagger_auto_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.request import Request
@@ -57,3 +59,55 @@ def course_comments(request: Request, code):
         **fields_for_new_comment(serializer.validated_data['content']),
     )
     return Response(serializer.data, status= status.HTTP_201_CREATED)
+
+
+@swagger_auto_schema(method= 'patch', request_body=CourseCommentSerializer)
+@api_view(['GET','PATCH','DELETE'])
+@permission_classes([IsAuthenticatedOrReadOnly])
+def comment_detail(request : Request, pk):
+    """
+    Show, edit or delete one comment
+
+    Args:
+        request: the current request; a PATCH has the fields to change
+        pk: comment id from the url
+    
+    Returns:
+        200 with the comment or 204 after delete
+    """ 
+    comment = get_object_or_404(CourseComment.objects.visible_to(request.user), pk = pk)
+
+    if request.method == "GET":
+        return Response(CourseCommentSerializer(comment, context = {"request" : request}).data)
+
+    if comment.author_id != request.user.id:
+        raise PermissionDenied("You can only change your own comment")
+
+    if request.method == 'DELETE':
+        comment.status = CourseComment.Status.DELETED
+        comment.save(update_fields = ['status','updated_at'])
+        return Response(status= status.HTTP_204_NO_CONTENT)
+    serializer = CourseCommentSerializer(comment, data = request.data, partial = True, context = {'request': request})
+    serializer.is_valid(raise_exception=True)
+    new_text = serializer.validated_data.get('content', comment.content)
+    serializer.save(**fields_for_edit(comment, new_text))
+    return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def my_comments(request: Request):
+    '''
+    List the logged-in user's own comments, including pending and hidden ones.
+
+    Args:
+        request: the current request.
+
+    Returns:
+        200 with a page of comments.
+    '''
+    return comment_page(request, CourseComment.objects.written_by(request.user))
+
+
+    
+
