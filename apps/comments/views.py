@@ -4,6 +4,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
+from rest_framework.request import Request
 
 from apps.comments.models import CourseComment
 from apps.comments.pagination import CommentPagination
@@ -12,7 +13,7 @@ from apps.comments.services import fields_for_new_comment, fields_for_edit
 from apps.courses.models import Course
 
 
-def comment_page(request, comments):
+def comment_page(request: Request, comments):
     """
     Build the response for one page of comments
 
@@ -32,12 +33,13 @@ def comment_page(request, comments):
 @swagger_auto_schema(method = 'post', request_body= CourseCommentSerializer)
 @api_view(['GET','POST'])
 @permission_classes([IsAuthenticatedOrReadOnly])
-def course_comments(request, code):
+def course_comments(request: Request, code):
     """
     List a course's public comments, or add a new one
 
     Args:
         request: the current request, if post: has a content and optional 'is_anonymous'.
+        code: course code from the URL
     Returns:
         200 with a page of comments/ 201 with the new comment
     """
