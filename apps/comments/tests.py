@@ -107,7 +107,7 @@ class CommentListTestCase(BaseCommentTestCase):
             for _ in range(60)
         ])
         resp = self.anonymous.get(self.list_url, {'page_size': 1000})
-        self.assertEqual(len(resp.data['results']), 50)
+        self.assertEqual(len(resp.data['results']), 30)
 
     def test_query_count_does_not_grow(self):
         for _ in range(5):
@@ -156,7 +156,7 @@ class CommentCreateTestCase(BaseCommentTestCase):
         self.assertEqual(self.alice_client.post(url, {'content': 'Hi'}).status_code, 404)
 
     def test_rate_limit(self):
-        for _ in range(5):
+        for _ in range(3):
             self.assertEqual(self.alice_client.post(self.list_url, {'content': 'Hi'}).status_code, 201)
         self.assertEqual(self.alice_client.post(self.list_url, {'content': 'Hi'}).status_code, 429)
         self.assertEqual(self.alice_client.get(self.list_url).status_code, 200)
