@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.comments.models import CourseComment
+from apps.comments.models import CourseComment, CommentReport
 
 def get_public_name(user):
     '''
@@ -54,3 +54,14 @@ class CourseCommentSerializer(serializers.ModelSerializer):
             True if the person making the request wrote this comment.
         '''
         return obj.author_id == self.context['request'].user.id
+
+
+class CommentReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CommentReport
+        fields = [
+            'id',
+            'reason',
+            'details',
+            'created_at',
+        ]

@@ -1,6 +1,11 @@
 from dataclasses import asdict, dataclass
 
-from apps.comments.models import CourseComment
+from django.db import transaction
+
+from apps.comments.models import CommentReport, CourseComment
+
+
+REPORTS_BEFORE_REVIEW = 3
 
 @dataclass(frozen= True)
 class ModerationResult:
@@ -65,3 +70,30 @@ def fields_for_edit(comment: CourseComment, new_text):
         fields['status'] = CourseComment.Status.PENDING
 
     return {**fields, 'is_edited': True}
+
+
+@transaction.atomic
+def report_comment(comment, reporter, reason, details = ''):
+    """
+    Save a report and send the comment back to review once enough people report it
+
+    Args:
+        comment: the comment being reported
+        reporter: the user reporting the comment
+        reason: one of CommentReport.Reason
+        details: extra text about the reason
+    
+    Returns:
+        Tuple of the report and whether it is new. A second report by the same user returns the first one
+    """
+    comment = CourseComment.objects.select_for_update().get(pk = comment.pk)
+    report, created = CommentReport.objects.get_or_create(
+        comment = comment,
+        reporter = reporter,
+        defaults= {'reason' : reason, 'details': details},
+    )
+    is_public = comment.status == CourseComment.Status.PUBLISHED
+    if created and is_public and comment.reports.count() == REPORTS_BEFORE_REVIEW:
+        comment.status = CourseComment.Status.PENDING
+        comment.save(update_fields=['status'])
+    return report, created

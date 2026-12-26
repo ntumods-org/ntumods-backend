@@ -180,3 +180,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 STATIC_ROOT = path.join(BASE_DIR, 'static')
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Django REST Framework settings
+
+REST_FRAMEWORK = {
+    'DEFAULT_THROTTLE_RATES': {
+        'comment_write': '3/min',
+        'comment_report': '20/hour',
+    },
+}
