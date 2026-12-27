@@ -49,6 +49,26 @@ class CourseListAPITestCase(BaseAPITestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.data['count'], 0)
 
+    def test_page_past_the_end_returns_last_page(self):
+        last = self.client_anonymous.get(self.ENDPOINT, {'page': 2})
+        for page in [99, 'last']:
+            resp = self.client_anonymous.get(self.ENDPOINT, {'page': page})
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.data['results'], last.data['results'])
+            self.assertIsNone(resp.data['next'])
+
+    def test_empty_page_returns_first_page(self):
+        first = self.client_anonymous.get(self.ENDPOINT)
+        resp = self.client_anonymous.get(self.ENDPOINT, {'page': ''})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data['results'], first.data['results'])
+
+    def test_invalid_page_returns_404(self):
+        for page in ['abc', '1.5', '0', '-1']:
+            resp = self.client_anonymous.get(self.ENDPOINT, {'page': page})
+            self.assertEqual(resp.status_code, 404)
+            self.assertEqual(resp.data['detail'], 'Invalid page.')
+
 
 class CourseIndexDetailAPITestCase(BaseAPITestCase):
     fixtures = ['sample_data.json']
