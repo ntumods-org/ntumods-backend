@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.1/ref/settings/
 """
 
+from datetime import timedelta
 from pathlib import Path
 from os import getenv, path
 from dotenv import load_dotenv
@@ -46,7 +47,9 @@ INSTALLED_APPS = [
     'django_filters',
     'drf_yasg',
     'rest_framework',
+    'rest_framework_simplejwt.token_blacklist',
 
+    'apps.accounts',
     'apps.common',
     'apps.courses',
     'apps.feedback',
@@ -150,6 +153,34 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+
+# Login with Microsoft and Google, see docs/auth.md
+
+BACKEND_URL = getenv('BACKEND_URL', 'http://localhost:8000').rstrip('/')
+FRONTEND_URL = getenv('FRONTEND_URL', 'http://localhost:3000').rstrip('/')
+
+# NTU's tenant, for both e.ntu.edu.sg and ntu.edu.sg. This has to be the ID, not the domain name.
+MICROSOFT_TENANT = getenv('MICROSOFT_TENANT', '15ce9348-be2a-462b-8fc0-e1765a9b204a')
+LOGIN_ALLOWED_EMAIL_DOMAINS = [
+    domain.strip().lower() for domain in getenv('LOGIN_ALLOWED_EMAIL_DOMAINS', 'e.ntu.edu.sg').split(',')
+]
+
+AUTHLIB_OAUTH_CLIENTS = {
+    'microsoft': {
+        'client_id': getenv('MICROSOFT_CLIENT_ID', ''),
+        'client_secret': getenv('MICROSOFT_CLIENT_SECRET', ''),
+    },
+    'google': {
+        'client_id': getenv('GOOGLE_CLIENT_ID', ''),
+        'client_secret': getenv('GOOGLE_CLIENT_SECRET', ''),
+    },
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
+}
 
 
 # Internationalization

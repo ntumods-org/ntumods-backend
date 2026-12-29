@@ -38,6 +38,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
 
     # other apps
+    path('auth/', include('apps.accounts.urls')),
     path('courses/', include('apps.courses.urls')),
     path('feedback/', include('apps.feedback.urls')),
     path('optimizer/', include('apps.optimizer.urls')),
